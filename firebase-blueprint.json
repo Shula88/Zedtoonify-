@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Creation": {
+      "title": "Creation",
+      "description": "A cartoonified image with metadata shared by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "image": { "type": "string", "description": "URL or base64 of the processed image" },
+        "originalImage": { "type": "string", "description": "URL or base64 of the source photo" },
+        "style": { "type": "string" },
+        "likes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "hasAudio": { "type": "boolean" }
+      },
+      "required": ["name", "creatorId", "image", "style", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A community member profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatar": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "creationsCount": { "type": "integer" }
+      },
+      "required": ["userId", "displayName"]
+    }
+  },
+  "firestore": {
+    "/creations/{creationId}": {
+      "schema": "Creation",
+      "description": "Gallery of community creations"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and settings"
+    }
+  }
+}

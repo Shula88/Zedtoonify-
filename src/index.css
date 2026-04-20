@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-brand-bg: #0A0A0B;
+  --color-brand-sidebar: #141416;
+  --color-brand-card: #1C1C1E;
+  --color-brand-accent: #8B5CF6;
+  --color-brand-text: #FFFFFF;
+  --color-brand-dim: #A1A1AA;
+  --color-brand-border: #27272A;
+  --color-brand-gold: #FACC15;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-brand-bg text-brand-text;
+  }
+}
+
+/* Custom background patterns from design */
+.bg-grid {
+  background-image: radial-gradient(circle at center, #27272A 1px, transparent 1px);
+  background-size: 24px 24px;
+}

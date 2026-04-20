@@ -1,0 +1,13 @@
+{
+  "name": "ZedToonify: Pro AI Cartoonist",
+  "description": "The world's most affordable professional AI cartoon animator. Turn photos into high-end 3D avatars, sync voiceovers, and export cinematic videos. Join our creator economy to earn directly from your art with the lowest premium rates on the market.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI Image Processing",
+    "Video Animation",
+    "Audio Recording"
+  ]
+}

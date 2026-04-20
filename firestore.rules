@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // User Profile Validation
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'displayName']) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 50 &&
+             (data.get('avatar', null) == null || (data.avatar is string && data.avatar.size() <= 1000)) &&
+             (data.get('isPremium', false) is bool) &&
+             (data.get('creationsCount', 0) is int);
+    }
+
+    // Creation Validation
+    function isValidCreation(data) {
+      return data.keys().hasAll(['name', 'creatorId', 'image', 'style', 'createdAt']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.creatorId is string && data.creatorId == request.auth.uid &&
+             data.image is string && data.image.size() <= 100000 && // Base64 or long URL
+             data.style is string && data.style.size() <= 50 &&
+             data.createdAt == request.time &&
+             (data.get('hasAudio', false) is bool) &&
+             (data.get('likes', 0) is int);
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn(); // Allow users to see names/avatars of others
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar']);
+      allow delete: if false; // Profiles are permanent for now
+    }
+
+    match /creations/{creationId} {
+      allow list: if true; // Public gallery
+      allow get: if true;
+      allow create: if isSignedIn() && isValidCreation(incoming()) && isValidId(creationId);
+      allow update: if (isOwner(existing().creatorId) && 
+                       isValidCreation(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'likes'])) ||
+                    (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['likes'])); // Public like action
+      allow delete: if isOwner(existing().creatorId);
+    }
+
+    match /admins/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false; // Set manually in console
+    }
+  }
+}
